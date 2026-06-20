@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Circle Equations: Standard & General Form</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- KaTeX for beautiful math equations -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <!-- KaTeX Auto-render for inline text equations -->
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <style>
+    /* Premium glassmorphism effects and custom scrollbars */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+    }
+    .dark-grid-line {
+      stroke: #e2e8f0;
+      stroke-width: 1px;
+    }
+    .major-grid-line {
+      stroke: #cbd5e1;
+      stroke-width: 1.5px;
+    }
+    .axis-line {
+      stroke: #475569;
+      stroke-width: 2px;
+    }
+    /* Smooth transition for active tabs */
+    .tab-btn {
+      transition: all 0.2s ease-in-out;
+    }
+    /* Hide numeric input spinners for cleaner UI */
+    input[type=number]::-webkit-inner-spin-button, 
+    input[type=number]::-webkit-outer-spin-button { 
+      -webkit-appearance: none; 
+      margin: 0; 
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-indigo-50 min-h-screen text-slate-800 font-sans antialiased">
+
+  <!-- Header -->
+  <header class="bg-white/80 backdrop-blur border-b border-slate-200/80 sticky top-0 z-50 px-4 py-4 shadow-sm">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="p-2.5 bg-indigo-600 text-white rounded-2xl shadow-indigo-200 shadow-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+            <path d="M12 12m-1 0a1 1 0 1 0 2 0 1 1 0 1 0 -2 0M12 2v10h10" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Equations of Circles</h1>
+          <p class="text-xs text-indigo-600 font-semibold uppercase tracking-wider">Interactive Mathematical Visualizer</p>
+        </div>
+      </div>
+      <!-- Tab Controller -->
+      <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 shadow-inner">
+        <button onclick="switchTab('standard')" id="tab-standard" class="tab-btn px-4 py-2 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-sm">
+          Standard Form
+        </button>
+        <button onclick="switchTab('general')" id="tab-general" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900">
+          General Form
+        </button>
+        <button onclick="switchTab('nature')" id="tab-nature" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900">
+          Nature of Circles
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900">
+          Practice Quiz
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 py-6 md:py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- LEFT COLUMN: Interactive Animation Grid (sticky on desktop) -->
+      <div class="lg:col-span-6 xl:col-span-6 lg:sticky lg:top-24">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 flex flex-col items-center">
+          
+          <!-- Controller Legend / Live Coordinates -->
+          <div class="w-full flex justify-between items-center mb-4 text-sm font-medium px-2">
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-indigo-600 border-2 border-white shadow-sm inline-block"></span>
+              <span>Center <span class="text-indigo-600" id="center-coord">C(0, 0)</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-3.5 h-3.5 rounded-full bg-pink-500 border-2 border-white shadow-sm inline-block"></span>
+              <span>Boundary <span class="text-pink-600" id="edge-coord">P(4, 0)</span></span>
+            </div>
+            <div class="flex items-center gap-2 bg-indigo-50 px-3 py-1 rounded-full text-xs text-indigo-700">
+              <span>Radius <span class="font-bold" id="radius-val">r = 4.0</span></span>
+            </div>
+          </div>
+
+          <!-- The Coordinate System Interactive Area -->
+          <div class="relative w-full aspect-square max-w-[500px] border border-slate-100 rounded-2xl bg-slate-50/50 shadow-inner overflow-hidden select-none">
+            <svg id="coordinate-system" class="w-full h-full cursor-grab active:cursor-grabbing" viewBox="0 0 500 500">
+              <!-- Definition of Markers -->
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569" />
+                </marker>
+              </defs>
+
+              <!-- Dynamic Grid Pattern Container (generated by JS) -->
+              <g id="grid-lines"></g>
+
+              <!-- X and Y Axes -->
+              <line x1="25" y1="250" x2="475" y2="250" class="axis-line" marker-end="url(#arrow)" />
+              <line x1="250" y1="475" x2="250" y2="25" class="axis-line" marker-end="url(#arrow)" />
+
+              <!-- Axis Labels -->
+              <text x="480" y="255" class="font-semibold text-slate-600 text-xs fill-current italic font-serif">x</text>
+              <text x="250" y="15" class="font-semibold text-slate-600 text-xs fill-current italic font-serif" text-anchor="middle">y</text>
+
+              <!-- Standard Form Auxiliary Dynamic Elements: Triangle & Labels -->
+              <g id="triangle-group" class="opacity-100">
+                <!-- Base triangle showing delta x, delta y and hypotenuse -->
+                <polygon id="right-triangle" points="250,250 250,250 250,250" fill="rgba(99, 102, 241, 0.08)" stroke="#6366f1" stroke-width="1.5" stroke-dasharray="4,4" />
+                <!-- Delta X line (horizontal) -->
+                <line id="dx-line" x1="0" y1="0" x2="0" y2="0" stroke="#3b82f6" stroke-width="2.5" />
+                <!-- Delta Y line (vertical) -->
+                <line id="dy-line" x1="0" y1="0" x2="0" y2="0" stroke="#10b981" stroke-width="2.5" />
+                <!-- Triangle Text labels -->
+                <text id="dx-label" x="0" y="0" class="fill-blue-600 font-bold text-[11px] italic font-serif" text-anchor="middle">Δx</text>
+                <text id="dy-label" x="0" y="0" class="fill-emerald-600 font-bold text-[11px] italic font-serif" text-anchor="start">Δy</text>
+              </g>
+
+              <!-- MAIN INTERACTIVE CIRCLE -->
+              <circle id="interactive-circle" cx="250" cy="250" r="80" fill="rgba(99, 102, 241, 0.12)" stroke="#4f46e5" stroke-width="3" />
+
+              <!-- TARGET GHOST CIRCLE FOR QUIZ FEEDBACK -->
+              <g id="target-circle-group" class="hidden pointer-events-none opacity-80">
+                <circle id="target-circle-shape" cx="250" cy="250" r="80" fill="rgba(16, 185, 129, 0.15)" stroke="#10b981" stroke-width="3" stroke-dasharray="6,6" />
+                <circle id="target-center-shape" cx="250" cy="250" r="5" fill="#10b981" />
+              </g>
+
+              <!-- Radius Segment connecting center to point -->
+              <line id="radius-segment" x1="250" y1="250" x2="330" y2="250" stroke="#ec4899" stroke-width="2.5" />
+              <text id="radius-segment-label" x="0" y="0" class="fill-pink-600 font-bold text-xs italic font-serif" text-anchor="middle">r</text>
+
+              <!-- Draggable Center Handle -->
+              <circle id="center-handle" cx="250" cy="250" r="10" fill="#4f46e5" stroke="#ffffff" stroke-width="2.5" class="shadow-md cursor-pointer transition-colors duration-200 hover:fill-indigo-400" />
+              
+              <!-- Draggable Radius Handle -->
+              <circle id="radius-handle" cx="330" cy="250" r="10" fill="#ec4899" stroke="#ffffff" stroke-width="2.5" class="shadow-md cursor-pointer transition-colors duration-200 hover:fill-pink-400" />
+            </svg>
+          </div>
+
+          <!-- Dynamic Status Messages / Warnings -->
+          <div id="visual-alert" class="mt-4 p-3 bg-rose-50 text-rose-700 rounded-xl text-xs flex items-center gap-2 hidden w-full">
+            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+            <span id="visual-alert-msg"></span>
+          </div>
+
+          <div class="mt-4 text-center text-xs text-slate-400">
+            💡 Drag the blue center point to translate the circle. Drag the pink boundary point to resize.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Interactive Mathematical Content Panels -->
+      <div class="lg:col-span-6 xl:col-span-6 space-y-6">
+
+        <!-- PANEL 1: Standard Form Explorer -->
+        <section id="panel-standard" class="glass-panel rounded-3xl p-6 shadow-lg border border-slate-200">
+          <div class="border-b border-slate-100 pb-4 mb-4">
+            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">Theorem to Geometry</span>
+            <h2 class="text-2xl font-bold text-slate-800">The Standard Form Equation</h2>
+          </div>
+
+          <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+            The standard form of a circle is derived directly from the **Pythagorean Theorem** ($a^2 + b^2 = c^2$) and the distance formula. 
+            Any point $(x,y)$ on the boundary forms a right-angled triangle with the center $(h,k)$.
+          </p>
+
+          <!-- Core Equation Presentation -->
+          <div class="bg-indigo-900 text-white rounded-2xl p-5 mb-6 shadow-md shadow-indigo-100 relative overflow-hidden">
+            <div class="absolute right-0 bottom-0 opacity-10 translate-x-4 translate-y-4">
+              <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+              </svg>
+            </div>
+            <p class="text-xs uppercase tracking-wider text-indigo-200 font-bold mb-2">Theoretical Formula</p>
+            <div id="katex-standard-formula" class="text-2xl font-semibold mb-4 text-center"></div>
+            <p class="text-xs uppercase tracking-wider text-indigo-200 font-bold mb-2">Plugging in current values</p>
+            <div id="katex-standard-live" class="text-xl text-center bg-indigo-950/40 py-2.5 rounded-xl border border-indigo-700/50"></div>
+          </div>
+
+          <!-- Dynamic Legend Mapping -->
+          <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="bg-slate-50 border border-slate-100 p-3 rounded-xl text-center shadow-sm">
+              <span class="text-xs text-slate-500 font-medium block mb-1">Center <span class="text-indigo-600 font-bold">$h$</span></span>
+              <span id="label-h" class="text-lg font-bold text-slate-800">0</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-100 p-3 rounded-xl text-center shadow-sm">
+              <span class="text-xs text-slate-500 font-medium block mb-1">Center <span class="text-indigo-600 font-bold">$k$</span></span>
+              <span id="label-k" class="text-lg font-bold text-slate-800">0</span>
+            </div>
+            <div class="bg-slate-50 border border-slate-100 p-3 rounded-xl text-center shadow-sm">
+              <span class="text-xs text-slate-500 font-medium block mb-1">Radius <span class="text-pink-500 font-bold">$r$</span></span>
+              <span id="label-r" class="text-lg font-bold text-slate-800">4.0</span>
+            </div>
+          </div>
+
+          <!-- Walkthrough of Distance formula -->
+          <div class="bg-slate-50 border border-slate-100 rounded-2xl p-5 space-y-3 text-sm">
+            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 bg-blue-500 rounded-full"></span>
+              Distance Formula Breakdown
+            </h3>
+            <p class="text-slate-600 leading-relaxed">
+              Applying the Distance Formula between Center <span class="text-indigo-600 font-bold" id="desc-center">C(0,0)</span> and Boundary Point <span class="text-pink-500 font-bold" id="desc-edge">P(4,0)</span>:
+            </p>
+            <div id="katex-standard-distance" class="py-2 flex justify-center"></div>
+            <p class="text-slate-600 leading-relaxed">
+              Square both sides to eliminate the square root, and you get the standard circle formula:
+            </p>
+            <div id="katex-standard-conclusion" class="py-1 flex justify-center font-semibold"></div>
+          </div>
+        </section>
+
+        <!-- PANEL 2: General Form Expansion -->
+        <section id="panel-general" class="glass-panel rounded-3xl p-6 shadow-lg border border-slate-200 hidden">
+          <div class="border-b border-slate-100 pb-4 mb-4">
+            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">Algebraic Expansion</span>
+            <h2 class="text-2xl font-bold text-slate-800">Expanding to General Form</h2>
+          </div>
+
+          <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+            By expanding the binomial terms in the standard form $(x-h)^2 + (y-k)^2 = r^2$, regrouping, and consolidating constants, we obtain the **General Form** of a circle:
+          </p>
+
+          <!-- Core General Equation Presentation -->
+          <div class="bg-indigo-900 text-white rounded-2xl p-5 mb-6 shadow-md shadow-indigo-100">
+            <p class="text-xs uppercase tracking-wider text-indigo-200 font-bold mb-2">Theoretical General Form</p>
+            <div id="katex-general-formula" class="text-2xl font-semibold mb-4 text-center"></div>
+            <p class="text-xs uppercase tracking-wider text-indigo-200 font-bold mb-2">Dynamic general equation</p>
+            <div id="katex-general-live" class="text-xl text-center bg-indigo-950/40 py-2.5 rounded-xl border border-indigo-700/50"></div>
+          </div>
+
+          <!-- Step-by-Step Expansion Walkthrough -->
+          <div class="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+            <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+              <span class="w-2.5 h-2.5 bg-indigo-500 rounded-full"></span>
+              Step-by-Step Algebraic Expansion
+            </h3>
+            
+            <div class="space-y-4 text-xs md:text-sm">
+              <!-- Step 1 -->
+              <div class="border-l-2 border-indigo-500 pl-4 py-1">
+                <span class="font-semibold text-indigo-600 block mb-1">1. Start with Standard Form</span>
+                <div id="katex-gen-step1" class="my-1.5 overflow-x-auto"></div>
+              </div>
+
+              <!-- Step 2 -->
+              <div class="border-l-2 border-indigo-500 pl-4 py-1">
+                <span class="font-semibold text-indigo-600 block mb-1">2. Expand binomials $(x-h)^2$ and $(y-k)^2$</span>
+                <div id="katex-gen-step2" class="my-1.5 overflow-x-auto"></div>
+              </div>
+
+              <!-- Step 3 -->
+              <div class="border-l-2 border-indigo-500 pl-4 py-1">
+                <span class="font-semibold text-indigo-600 block mb-1">3. Rearrange terms and move $r^2$ to the left</span>
+                <div id="katex-gen-step3" class="my-1.5 overflow-x-auto"></div>
+              </div>
+
+              <!-- Step 4 -->
+              <div class="border-l-2 border-indigo-500 pl-4 py-1">
+                <span class="font-semibold text-indigo-600 block mb-1">4. Substitute coefficients</span>
+                <p class="text-xs text-slate-500 mb-2 leading-relaxed">
+                  Let $D = -2h$, $E = -2k$, and $F = h^2 + k^2 - r^2$.
+                </p>
+                <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-100 text-center mb-2">
+                  <div>
+                    <span class="text-[10px] text-slate-500 block uppercase font-bold">$D$</span>
+                    <span id="val-d" class="font-bold text-indigo-700">0</span>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-500 block uppercase font-bold">$E$</span>
+                    <span id="val-e" class="font-bold text-indigo-700">0</span>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-500 block uppercase font-bold">$F$</span>
+                    <span id="val-f" class="font-bold text-indigo-700">0</span>
+                  </div>
+                </div>
+                <div id="katex-gen-step4" class="my-1.5 overflow-x-auto"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- New Extract Center and Radius section -->
+          <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-5 mt-6 space-y-3 text-sm">
+            <h3 class="font-bold text-indigo-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 bg-indigo-500 rounded-full"></span>
+              Extracting Center and Radius
+            </h3>
+            <p class="text-slate-600 leading-relaxed">
+              By reversing the substitutions, we can find the center $(h, k)$ and radius $r$ directly from the general form coefficients:
+            </p>
+            <div class="flex flex-col gap-4">
+              <div class="bg-white p-3 rounded-xl border border-indigo-100/50 text-center shadow-sm">
+                <span class="text-xs text-indigo-500 font-bold uppercase tracking-wider block mb-2">Center $(h,k)$</span>
+                <div id="katex-gen-extract-center" class="text-[13px] overflow-x-auto pb-1"></div>
+              </div>
+              <div class="bg-white p-3 rounded-xl border border-indigo-100/50 text-center shadow-sm">
+                <span class="text-xs text-indigo-500 font-bold uppercase tracking-wider block mb-2">Radius $r$</span>
+                <div id="katex-gen-extract-radius" class="text-[13px] overflow-x-auto pb-1"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 3: Nature of Circles visualizer -->
+        <section id="panel-nature" class="glass-panel rounded-3xl p-6 shadow-lg border border-slate-200 hidden">
+          <div class="border-b border-slate-100 pb-4 mb-4">
+            <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">Coefficient Analysis</span>
+            <h2 class="text-2xl font-bold text-slate-800">Nature of Circles</h2>
+          </div>
+
+          <p class="text-sm text-slate-600 mb-6 leading-relaxed">
+            By directly analyzing the general form coefficients $D, E,$ and $F$, we can determine if the equation represents a real circle, a single point, or no circle at all.
+          </p>
+
+          <!-- Interactive sliders for D, E, F -->
+          <div class="bg-slate-50 border border-slate-100 rounded-2xl p-5 mb-6 space-y-4">
+            <h3 class="font-bold text-sm text-slate-800">Customize General Form Coefficients</h3>
+            
+            <!-- Coefficient D -->
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1">
+                <span class="font-bold text-slate-600">Coefficient $D$ (Linear $x$ coefficient)</span>
+                <span class="font-mono text-indigo-600 font-bold bg-indigo-50 px-2 py-0.5 rounded" id="slider-d-val">0</span>
+              </div>
+              <input type="range" id="input-d" min="-24" max="24" value="-4" step="1" 
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" 
+                oninput="updateFromSliders()">
+            </div>
+
+            <!-- Coefficient E -->
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1">
+                <span class="font-bold text-slate-600">Coefficient $E$ (Linear $y$ coefficient)</span>
+                <span class="font-mono text-indigo-600 font-bold bg-indigo-50 px-2 py-0.5 rounded" id="slider-e-val">0</span>
+              </div>
+              <input type="range" id="input-e" min="-24" max="24" value="2" step="1" 
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" 
+                oninput="updateFromSliders()">
+            </div>
+
+            <!-- Coefficient F -->
+            <div>
+              <div class="flex justify-between items-center text-xs mb-1">
+                <span class="font-bold text-slate-600">Constant Term $F$</span>
+                <span class="font-mono text-indigo-600 font-bold bg-indigo-50 px-2 py-0.5 rounded" id="slider-f-val">-16</span>
+              </div>
+              <input type="range" id="input-f" min="-100" max="100" value="-20" step="1" 
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600" 
+                oninput="updateFromSliders()">
+            </div>
+          </div>
+
+          <!-- Discriminant and Types of Circles explanation -->
+          <div class="mt-6 border border-slate-200 rounded-2xl p-5 space-y-4 bg-white">
+            <h3 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 bg-pink-500 rounded-full"></span>
+              What determines a circle?
+            </h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              For a general form equation to represent a **real circle**, the radius $r$ must be a positive real number. Based on the formula $r = \sqrt{\left(\frac{-D}{2}\right)^2 + \left(\frac{-E}{2}\right)^2 - F}$, the expression inside the square root determines the type of circle:
+            </p>
+            <div class="bg-indigo-900 text-white rounded-xl p-4 my-4 shadow-inner">
+              <div id="katex-discriminant-test" class="flex justify-center text-sm font-semibold overflow-x-auto pb-1"></div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+              <div id="desc-real-circle" class="p-2.5 rounded-xl border border-slate-100 flex flex-col justify-between">
+                <span class="font-bold text-emerald-600">Real Circle</span>
+                <div class="text-[11px] text-slate-500 mt-2 mb-1 flex justify-center">$\left(\frac{-D}{2}\right)^2 \!+\! \left(\frac{-E}{2}\right)^2 \!-\! F > 0$</div>
+                <p class="text-[10px] text-slate-400 mt-1 text-center">Radius $r$ is a positive real number.</p>
+              </div>
+              <div id="desc-point-circle" class="p-2.5 rounded-xl border border-slate-100 flex flex-col justify-between">
+                <span class="font-bold text-amber-500">Point Circle</span>
+                <div class="text-[11px] text-slate-500 mt-2 mb-1 flex justify-center">$\left(\frac{-D}{2}\right)^2 \!+\! \left(\frac{-E}{2}\right)^2 \!-\! F = 0$</div>
+                <p class="text-[10px] text-slate-400 mt-1 text-center">Radius $r = 0$ (single point).</p>
+              </div>
+              <div id="desc-imaginary-circle" class="p-2.5 rounded-xl border border-slate-100 flex flex-col justify-between">
+                <span class="font-bold text-rose-500">No Circle</span>
+                <div class="text-[11px] text-slate-500 mt-2 mb-1 flex justify-center">$\left(\frac{-D}{2}\right)^2 \!+\! \left(\frac{-E}{2}\right)^2 \!-\! F < 0$</div>
+                <p class="text-[10px] text-slate-400 mt-1 text-center">Radius $r$ is imaginary (no graph).</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PANEL 4: Practice Quiz -->
+        <section id="panel-quiz" class="glass-panel rounded-3xl p-6 shadow-lg border border-slate-200 hidden">
+          <div class="border-b border-slate-100 pb-4 mb-4 flex justify-between items-end">
+            <div>
+              <span class="text-xs font-bold text-indigo-600 uppercase tracking-wide">Test your skills</span>
+              <h2 class="text-2xl font-bold text-slate-800">Practice Quiz</h2>
+            </div>
+            <!-- Active Quiz Header (hidden initially) -->
+            <div id="quiz-header" class="hidden text-right">
+              <div class="text-sm font-bold text-slate-700">Player: <span id="quiz-player-name" class="text-indigo-600"></span></div>
+              <div class="text-sm font-bold text-slate-700">Score: <span id="quiz-score" class="text-pink-600 text-lg">0 / 0</span></div>
+            </div>
+          </div>
+
+          <!-- Setup Screen -->
+          <div id="quiz-setup-screen" class="space-y-6">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-2">Enter your name:</label>
+              <input type="text" id="quiz-name-input" class="w-full px-4 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="e.g. Pythagoras">
+              <p id="quiz-name-error" class="text-rose-500 text-xs mt-1 hidden font-semibold">Please enter your name to start.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <button onclick="startQuiz(1)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-4 rounded-xl transition shadow-md">
+                Start Quiz Mode 1<br><span class="text-xs font-normal opacity-80">Standard Form</span>
+              </button>
+              <button onclick="startQuiz(2)" class="bg-pink-600 hover:bg-pink-700 text-white font-bold py-4 px-4 rounded-xl transition shadow-md">
+                Start Quiz Mode 2<br><span class="text-xs font-normal opacity-80">General Form</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Active Quiz Screen -->
+          <div id="quiz-active-screen" class="hidden space-y-6">
+            <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-5 text-center shadow-inner">
+              <p class="text-sm text-slate-600 mb-2 font-semibold">Graph the circle given by the following equation:</p>
+              <div id="katex-quiz-question" class="text-2xl font-bold text-indigo-900 my-4 overflow-x-auto pb-2"></div>
+            </div>
+
+            <div id="quiz-feedback" class="hidden p-4 rounded-xl text-center font-bold text-sm border"></div>
+
+            <div id="quiz-explanation" class="hidden bg-indigo-50 border border-indigo-100 rounded-xl p-4 text-sm shadow-inner overflow-x-auto mt-4"></div>
+
+            <div class="flex flex-col md:flex-row gap-3 mt-4">
+              <button id="btn-submit-quiz" onclick="submitQuizAnswer()" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl transition shadow">
+                Submit Answer
+              </button>
+              <button id="btn-next-quiz" onclick="nextQuizQuestion()" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded-xl transition shadow hidden">
+                Next Question
+              </button>
+            </div>
+            
+            <div class="text-center mt-6">
+              <button onclick="exitQuiz()" class="text-slate-400 hover:text-slate-600 text-xs font-semibold underline underline-offset-2 transition">
+                Exit Quiz
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    // -------------------------------------------------------------
+    // CLOUD SYNC CONFIGURATION
+    // -------------------------------------------------------------
+    // IMPORTANT: Replace this placeholder with your actual Google Apps Script Web App URL
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbxAi3_TJt6jRnTLuk_qnJTier5dkijy-J1Yr5UAzsvLcnIWB4U6lLm-JMgW5NJimjE/exec";
+    
+    // Cloud Sync Function
+    function saveQuizProgress() {
+      if (!GAS_URL || GAS_URL === "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
+        console.warn("GAS_URL is not set. Skipping cloud sync.");
+        return;
+      }
+
+      const payload = {
+        name: quizState.playerName,
+        mode: quizState.mode === 1 ? 'Standard Form' : 'General Form',
+        correct: quizState.score,
+        attempted: quizState.attempted
+      };
+
+      // We send this as text/plain to easily bypass CORS preflight restrictions in Google Apps Script
+      fetch(GAS_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8',
+        }
+      })
+      .then(response => response.json())
+      .then(data => console.log("Progress saved to cloud:", data))
+      .catch(err => console.error("Error saving progress to cloud:", err));
+    }
+
+
+    // -------------------------------------------------------------
+    // VISUALIZER & STATE LOGIC
+    // -------------------------------------------------------------
+    let state = {
+      h: 2,         // center x
+      k: -1,        // center y
+      px: 6,        // edge point x
+      py: 2,        // edge point y
+      r: 5,         // radius
+      activeTab: 'standard', // 'standard', 'general', 'nature', 'quiz'
+      // Coefficient variables for custom sliders
+      D: -4,
+      E: 2,
+      F: -20
+    };
+
+    // Quiz State
+    let quizState = {
+      isActive: false,
+      mode: null,
+      playerName: "",
+      score: 0,
+      attempted: 0,
+      targetH: 0,
+      targetK: 0,
+      targetR: 1,
+      isAnswered: false
+    };
+    
+    let quizTimeout = null;
+
+    // DOM selectors
+    const svgGrid = document.getElementById('grid-lines');
+    const coordinateSystem = document.getElementById('coordinate-system');
+    const interactiveCircle = document.getElementById('interactive-circle');
+    const centerHandle = document.getElementById('center-handle');
+    const radiusHandle = document.getElementById('radius-handle');
+    const radiusSegment = document.getElementById('radius-segment');
+    const radiusSegmentLabel = document.getElementById('radius-segment-label');
+
+    // Auxiliary Triangle components
+    const rightTriangle = document.getElementById('right-triangle');
+    const dxLine = document.getElementById('dx-line');
+    const dyLine = document.getElementById('dy-line');
+    const dxLabel = document.getElementById('dx-label');
+    const dyLabel = document.getElementById('dy-label');
+    const triangleGroup = document.getElementById('triangle-group');
+
+    // Info Labels
+    const centerCoordText = document.getElementById('center-coord');
+    const edgeCoordText = document.getElementById('edge-coord');
+    const radiusValText = document.getElementById('radius-val');
+    const visualAlert = document.getElementById('visual-alert');
+    const visualAlertMsg = document.getElementById('visual-alert-msg');
+
+    // SVG parameters
+    const svgWidth = 500;
+    const svgHeight = 500;
+    const centerOffset = 250; // origin (0,0) at (250, 250)
+    const scaleFactor = 20;   // 1 math unit = 20 pixels
+
+    // Coordinate conversion utilities
+    function mathToSvg(x, y) {
+      return {
+        x: centerOffset + x * scaleFactor,
+        y: centerOffset - y * scaleFactor // invert Y for SVG coordinates
+      };
+    }
+
+    function svgToMath(sx, sy) {
+      return {
+        x: Math.round((sx - centerOffset) / scaleFactor), // integral snapping
+        y: Math.round((centerOffset - sy) / scaleFactor)
+      };
+    }
+
+    // Initialize Grid Elements once
+    function createGrid() {
+      svgGrid.innerHTML = '';
+      
+      // Draw Grid lines
+      for (let i = -12; i <= 12; i++) {
+        if (i === 0) continue; // skip axes
+        const screenPos = mathToSvg(i, i);
+        const isMajor = i % 5 === 0;
+        const lineClass = isMajor ? 'major-grid-line' : 'dark-grid-line';
+
+        // Vertical Grid line
+        const vLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        vLine.setAttribute("x1", screenPos.x);
+        vLine.setAttribute("y1", 20);
+        vLine.setAttribute("x2", screenPos.x);
+        vLine.setAttribute("y2", 480);
+        vLine.setAttribute("class", lineClass);
+        svgGrid.appendChild(vLine);
+
+        // Horizontal Grid line
+        const hLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        hLine.setAttribute("x1", 20);
+        hLine.setAttribute("y1", screenPos.y);
+        hLine.setAttribute("x2", 480);
+        hLine.setAttribute("y2", screenPos.y);
+        hLine.setAttribute("class", lineClass);
+        svgGrid.appendChild(hLine);
+
+        // Tick Marks labels
+        if (isMajor) {
+          const xText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          xText.setAttribute("x", screenPos.x);
+          xText.setAttribute("y", 265);
+          xText.setAttribute("class", "text-[10px] fill-slate-500 font-bold select-none");
+          xText.setAttribute("text-anchor", "middle");
+          xText.textContent = i;
+          svgGrid.appendChild(xText);
+
+          const yText = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          yText.setAttribute("x", 235);
+          yText.setAttribute("y", screenPos.y + 4);
+          yText.setAttribute("class", "text-[10px] fill-slate-500 font-bold select-none");
+          yText.setAttribute("text-anchor", "end");
+          yText.textContent = i;
+          svgGrid.appendChild(yText);
+        }
+      }
+    }
+
+    // Handle Tab switching
+    function switchTab(tabId) {
+      if (quizState.isActive && tabId !== 'quiz') {
+        const quizBtn = document.getElementById('tab-quiz');
+        quizBtn.classList.add('ring-2', 'ring-rose-500', 'ring-offset-2');
+        setTimeout(() => quizBtn.classList.remove('ring-2', 'ring-rose-500', 'ring-offset-2'), 1000);
+        return;
+      }
+
+      state.activeTab = tabId;
+
+      const tabs = ['standard', 'general', 'nature', 'quiz'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const panel = document.getElementById(`panel-${t}`);
+        if (t === tabId) {
+          btn.className = "tab-btn px-4 py-2 text-sm font-semibold rounded-lg bg-white text-indigo-600 shadow-sm";
+          panel.classList.remove('hidden');
+        } else {
+          btn.className = "tab-btn px-4 py-2 text-sm font-medium rounded-lg text-slate-600 hover:text-slate-900";
+          panel.classList.add('hidden');
+          if (quizState.isActive) {
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+          } else {
+            btn.classList.remove('opacity-50', 'cursor-not-allowed');
+          }
+        }
+      });
+
+      // Adjust interactivity according to active tab
+      if (tabId === 'nature' || tabId === 'quiz') {
+        triangleGroup.classList.add('opacity-0');
+        if (tabId === 'nature') syncSlidersFromGeometry();
+      } else {
+        triangleGroup.classList.remove('opacity-0');
+        updateCircleGeometry();
+      }
+      
+      updateMath();
+    }
+
+    // Set slider values from current h, k, r
+    function syncSlidersFromGeometry() {
+      // D = -2h, E = -2k, F = h^2 + k^2 - r^2
+      state.D = -2 * state.h;
+      state.E = -2 * state.k;
+      state.F = (state.h * state.h) + (state.k * state.k) - (state.r * state.r);
+
+      document.getElementById('input-d').value = Math.round(state.D);
+      document.getElementById('input-e').value = Math.round(state.E);
+      document.getElementById('input-f').value = Math.round(state.F);
+    }
+
+    // Set geometry from current slider values D, E, F
+    function updateFromSliders() {
+      state.D = parseFloat(document.getElementById('input-d').value);
+      state.E = parseFloat(document.getElementById('input-e').value);
+      state.F = parseFloat(document.getElementById('input-f').value);
+
+      document.getElementById('slider-d-val').textContent = state.D;
+      document.getElementById('slider-e-val').textContent = state.E;
+      document.getElementById('slider-f-val').textContent = state.F;
+
+      // Nature of circles arithmetic:
+      // Center (h, k) = (-D/2, -E/2)
+      // Radius r = sqrt((-D/2)^2 + (-E/2)^2 - F)
+      state.h = -state.D / 2;
+      state.k = -state.E / 2;
+
+      const radicand = Math.pow(state.D / -2, 2) + Math.pow(state.E / -2, 2) - state.F;
+      
+      if (radicand > 0) {
+        state.r = Math.sqrt(radicand);
+        state.px = state.h + state.r;
+        state.py = state.k;
+        visualAlert.classList.add('hidden');
+        interactiveCircle.setAttribute("fill", "rgba(99, 102, 241, 0.12)");
+        interactiveCircle.setAttribute("stroke", "#4f46e5");
+        interactiveCircle.setAttribute("stroke-dasharray", "0");
+        radiusHandle.classList.remove('hidden');
+        radiusSegment.classList.remove('hidden');
+        radiusSegmentLabel.classList.remove('hidden');
+      } else if (radicand === 0) {
+        state.r = 0;
+        visualAlert.classList.remove('hidden');
+        visualAlertMsg.textContent = "Point Circle: The radius is exactly 0. The graph degenerates into a single point.";
+        interactiveCircle.setAttribute("fill", "rgba(245, 158, 11, 0.2)");
+        interactiveCircle.setAttribute("stroke", "#d97706");
+        radiusHandle.classList.add('hidden');
+        radiusSegment.classList.add('hidden');
+        radiusSegmentLabel.classList.add('hidden');
+      } else {
+        state.r = 0; // cannot plot negative radius
+        visualAlert.classList.remove('hidden');
+        visualAlertMsg.textContent = "No Circle (Imaginary): The equation has no real solution point. Cannot be plotted.";
+        interactiveCircle.setAttribute("fill", "transparent");
+        interactiveCircle.setAttribute("stroke", "#ef4444");
+        interactiveCircle.setAttribute("stroke-dasharray", "4,4");
+        radiusHandle.classList.add('hidden');
+        radiusSegment.classList.add('hidden');
+        radiusSegmentLabel.classList.add('hidden');
+      }
+
+      updateCircleGeometry();
+      updateMath();
+    }
+
+    // Refresh positions, circles, lines, handles on the SVG
+    function updateCircleGeometry() {
+      const centerScreen = mathToSvg(state.h, state.k);
+      
+      // Update Center handle position
+      centerHandle.setAttribute("cx", centerScreen.x);
+      centerHandle.setAttribute("cy", centerScreen.y);
+
+      // Circle Radius calculation in SVG pixels
+      const svgRadius = state.r * scaleFactor;
+      interactiveCircle.setAttribute("cx", centerScreen.x);
+      interactiveCircle.setAttribute("cy", centerScreen.y);
+      interactiveCircle.setAttribute("r", svgRadius);
+
+      // Boundary / Edge point for Radius Drag Handle
+      const edgePoint = { x: state.px, y: state.py };
+      const edgeScreen = mathToSvg(edgePoint.x, edgePoint.y);
+      
+      radiusHandle.setAttribute("cx", edgeScreen.x);
+      radiusHandle.setAttribute("cy", edgeScreen.y);
+
+      // Draw Radius Connecting Segment
+      radiusSegment.setAttribute("x1", centerScreen.x);
+      radiusSegment.setAttribute("y1", centerScreen.y);
+      radiusSegment.setAttribute("x2", edgeScreen.x);
+      radiusSegment.setAttribute("y2", edgeScreen.y);
+
+      // Label positioning for r
+      radiusSegmentLabel.setAttribute("x", centerScreen.x + (edgeScreen.x - centerScreen.x) / 2);
+      radiusSegmentLabel.setAttribute("y", centerScreen.y + (edgeScreen.y - centerScreen.y) / 2 - 8);
+
+      // Update Auxiliary Triangle for Pythagoras explanation
+      if (state.activeTab !== 'nature') {
+        const pPoint = edgePoint;
+        const pScreen = edgeScreen;
+        const intersectScreen = mathToSvg(pPoint.x, state.k);
+
+        rightTriangle.setAttribute("points", `${centerScreen.x},${centerScreen.y} ${intersectScreen.x},${intersectScreen.y} ${pScreen.x},${pScreen.y}`);
+
+        // Delta X line (C to Intersect)
+        dxLine.setAttribute("x1", centerScreen.x);
+        dxLine.setAttribute("y1", centerScreen.y);
+        dxLine.setAttribute("x2", intersectScreen.x);
+        dxLine.setAttribute("y2", intersectScreen.y);
+
+        // Delta Y line (Intersect to P)
+        dyLine.setAttribute("x1", intersectScreen.x);
+        dyLine.setAttribute("y1", intersectScreen.y);
+        dyLine.setAttribute("x2", pScreen.x);
+        dyLine.setAttribute("y2", pScreen.y);
+
+        // Position labels nicely
+        dxLabel.setAttribute("x", (centerScreen.x + intersectScreen.x) / 2);
+        dxLabel.setAttribute("y", centerScreen.y + (pScreen.y < centerScreen.y ? 14 : -6));
+        dxLabel.textContent = `Δx = ${Math.abs(pPoint.x - state.h)}`;
+
+        dyLabel.setAttribute("x", intersectScreen.x + (pScreen.x > centerScreen.x ? 6 : -24));
+        dyLabel.setAttribute("y", (intersectScreen.y + pScreen.y) / 2);
+        dyLabel.textContent = `Δy = ${Math.abs(pPoint.y - state.k)}`;
+
+        renderLaTeX('edge-coord', `P(${pPoint.x}, ${pPoint.y})`, true);
+      } else {
+        renderLaTeX('edge-coord', `P(${edgePoint.x.toFixed(1)}, ${edgePoint.y.toFixed(1)})`, true);
+      }
+
+      const fmt = (n) => Number.isInteger(n) ? n.toString() : n.toFixed(1);
+      renderLaTeX('center-coord', `C(${fmt(state.h)}, ${fmt(state.k)})`, true);
+      renderLaTeX('radius-val', `r = ${fmt(state.r)}`, true);
+    }
+
+    // Math calculation rendering (KaTeX Helper)
+    function renderLaTeX(id, expression, isInline = false) {
+      const element = document.getElementById(id);
+      if (element) {
+        katex.render(expression, element, {
+          throwOnError: false,
+          displayMode: !isInline
+        });
+      }
+    }
+
+    // Re-render math content based on current h, k, r state
+    function updateMath() {
+      const fmt = (n) => Number.isInteger(n) ? n.toString() : n.toFixed(1);
+      const fmt2 = (n) => Number.isInteger(n) ? n.toString() : n.toFixed(2);
+
+      const hStr = state.h >= 0 ? `-${fmt(state.h)}` : `+${fmt(Math.abs(state.h))}`;
+      const kStr = state.k >= 0 ? `-${fmt(state.k)}` : `+${fmt(Math.abs(state.k))}`;
+      
+      let rSquare = Math.pow(state.px - state.h, 2) + Math.pow(state.py - state.k, 2);
+      if (state.activeTab === 'nature') {
+          rSquare = state.r * state.r;
+      }
+      const rSquareStr = fmt2(rSquare);
+
+      // Coefficient representations
+      const dVal = -2 * state.h;
+      const eVal = -2 * state.k;
+      const fVal = (state.h * state.h) + (state.k * state.k) - rSquare;
+
+      const dSign = dVal >= 0 ? `+ ${fmt(dVal)}` : `- ${fmt(Math.abs(dVal))}`;
+      const eSign = eVal >= 0 ? `+ ${fmt(eVal)}` : `- ${fmt(Math.abs(eVal))}`;
+      const fSign = fVal >= 0 ? `+ ${fmt2(fVal)}` : `- ${fmt2(Math.abs(fVal))}`;
+
+      // Standard Form Formula updates
+      renderLaTeX('katex-standard-formula', `(x - h)^2 + (y - k)^2 = r^2`);
+      renderLaTeX('katex-standard-live', `(x ${hStr})^2 + (y ${kStr})^2 = ${rSquareStr}`);
+
+      const rEvalStr = Number.isInteger(state.r) ? `= ${state.r}` : `\\approx ${state.r.toFixed(1)}`;
+
+      // Distance explanation labels
+      renderLaTeX('desc-center', `C(${fmt(state.h)}, ${fmt(state.k)})`, true);
+      renderLaTeX('desc-edge', `P(${fmt(state.px)}, ${fmt(state.py)})`, true);
+
+      renderLaTeX('katex-standard-distance', `\\begin{aligned} \\text{Distance} &= \\sqrt{(${fmt(state.px)} - (${fmt(state.h)}))^2 + (${fmt(state.py)} - (${fmt(state.k)}))^2} \\\\ &= \\sqrt{${rSquareStr}} ${rEvalStr} \\end{aligned}`);
+      renderLaTeX('katex-standard-conclusion', `(x ${hStr})^2 + (y ${kStr})^2 = ${rSquareStr}`);
+
+      // General Form Formulas updates
+      renderLaTeX('katex-general-formula', `x^2 + y^2 + Dx + Ey + F = 0`);
+      renderLaTeX('katex-general-live', `x^2 + y^2 ${dSign}x ${eSign}y ${fSign} = 0`);
+
+      // Dynamic Legend Mapping
+      if (document.getElementById('label-h')) document.getElementById('label-h').textContent = fmt(state.h);
+      if (document.getElementById('label-k')) document.getElementById('label-k').textContent = fmt(state.k);
+      if (document.getElementById('label-r')) document.getElementById('label-r').textContent = fmt(state.r);
+
+      // Fill Coefficient table
+      document.getElementById('val-d').textContent = fmt(dVal);
+      document.getElementById('val-e').textContent = fmt(eVal);
+      document.getElementById('val-f').textContent = fmt2(fVal);
+
+      // Expansion Steps
+      renderLaTeX('katex-gen-step1', `(x ${hStr})^2 + (y ${kStr})^2 = ${rSquareStr}`);
+      renderLaTeX('katex-gen-step2', `(x^2 ${dSign}x + ${fmt2(state.h * state.h)}) + (y^2 ${eSign}y + ${fmt2(state.k * state.k)}) = ${rSquareStr}`);
+      renderLaTeX('katex-gen-step3', `x^2 + y^2 ${dSign}x ${eSign}y + (${fmt2(state.h * state.h)} + ${fmt2(state.k * state.k)} - ${rSquareStr}) = 0`);
+      renderLaTeX('katex-gen-step4', `x^2 + y^2 ${dSign}x ${eSign}y ${fSign} = 0`);
+
+      // General Form Extraction
+      renderLaTeX('katex-gen-extract-center', `\\begin{aligned} C &= \\left( \\frac{-D}{2}, \\frac{-E}{2} \\right) \\\\ &= \\left( \\frac{-(${fmt(dVal)})}{2}, \\frac{-(${fmt(eVal)})}{2} \\right) \\\\ &= (${fmt(state.h)}, ${fmt(state.k)}) \\end{aligned}`);
+      renderLaTeX('katex-gen-extract-radius', `\\begin{aligned} r &= \\sqrt{\\left(\\frac{-D}{2}\\right)^2 + \\left(\\frac{-E}{2}\\right)^2 - F} \\\\ &= \\sqrt{\\left(\\frac{-(${fmt(dVal)})}{2}\\right)^2 + \\left(\\frac{-(${fmt(eVal)})}{2}\\right)^2 - (${fmt2(fVal)})} \\\\ &= \\sqrt{${rSquareStr}} ${rEvalStr} \\end{aligned}`);
+
+      // Nature of Circles Panel Updates
+      const csD = state.D;
+      const csE = state.E;
+      const csF = state.F;
+
+      // Nature of circle determining expression
+      const radSq = Math.pow(csD / -2, 2) + Math.pow(csE / -2, 2) - csF;
+      const discSignStr = radSq > 0 ? '>' : radSq === 0 ? '=' : '<';
+      
+      renderLaTeX('katex-discriminant-test', `\\begin{aligned} r &= \\sqrt{\\left(\\frac{-D}{2}\\right)^2 + \\left(\\frac{-E}{2}\\right)^2 - F} \\\\ &= \\sqrt{\\left(\\frac{-(${fmt(csD)})}{2}\\right)^2 + \\left(\\frac{-(${fmt(csE)})}{2}\\right)^2 - (${fmt(csF)})} \\\\ &= \\sqrt{${fmt2(radSq)}} \\quad (${discSignStr} \\ 0) \\end{aligned}`);
+      
+      // Stylize types lists
+      const descReal = document.getElementById('desc-real-circle');
+      const descPoint = document.getElementById('desc-point-circle');
+      const descImag = document.getElementById('desc-imaginary-circle');
+
+      if (descReal) descReal.className = "p-2.5 rounded-xl border flex flex-col justify-between " + (radSq > 0 ? "bg-emerald-50 border-emerald-200" : "bg-white border-slate-100 opacity-60");
+      if (descPoint) descPoint.className = "p-2.5 rounded-xl border flex flex-col justify-between " + (radSq === 0 ? "bg-amber-50 border-amber-200" : "bg-white border-slate-100 opacity-60");
+      if (descImag) descImag.className = "p-2.5 rounded-xl border flex flex-col justify-between " + (radSq < 0 ? "bg-rose-50 border-rose-200" : "bg-white border-slate-100 opacity-60");
+    }
+
+    // Handles dragging of centers and radii
+    let activeDrag = null; // 'center', 'radius'
+    let dragOffset = { x: 0, y: 0 };
+
+    function handlePointerDown(e) {
+      const rect = coordinateSystem.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      const centerScreen = mathToSvg(state.h, state.k);
+      const radiusScreen = mathToSvg(state.px, state.py);
+
+      const distToCenter = Math.hypot(x - centerScreen.x, y - centerScreen.y);
+      const distToRadius = Math.hypot(x - radiusScreen.x, y - radiusScreen.y);
+
+      // Prioritize radius handle if overlapping
+      if (distToRadius < 15 && state.r > 0) {
+        activeDrag = 'radius';
+        dragOffset = { x: x - radiusScreen.x, y: y - radiusScreen.y };
+        coordinateSystem.setPointerCapture(e.pointerId);
+      } else if (distToCenter < 15) {
+        activeDrag = 'center';
+        dragOffset = { x: x - centerScreen.x, y: y - centerScreen.y };
+        coordinateSystem.setPointerCapture(e.pointerId);
+      }
+    }
+
+    function handlePointerMove(e) {
+      if (!activeDrag) return;
+
+      const rect = coordinateSystem.getBoundingClientRect();
+      const targetX = e.clientX - rect.left - dragOffset.x;
+      const targetY = e.clientY - rect.top - dragOffset.y;
+
+      // Translation coordinates to current Cartesian Grid scale
+      const mathPos = svgToMath(targetX, targetY);
+
+      // Clamp coordinates to prevent dragging items completely out of visual bounds
+      const clampLimit = 12.0;
+      mathPos.x = Math.max(-clampLimit, Math.min(clampLimit, mathPos.x));
+      mathPos.y = Math.max(-clampLimit, Math.min(clampLimit, mathPos.y));
+
+      if (activeDrag === 'center') {
+        const dx = mathPos.x - state.h;
+        const dy = mathPos.y - state.k;
+        state.h = mathPos.x;
+        state.k = mathPos.y;
+        state.px += dx;
+        state.py += dy;
+        
+        if (state.activeTab === 'nature') {
+          state.r = Math.hypot(state.px - state.h, state.py - state.k);
+          syncSlidersFromGeometry();
+          // Update the input sliders visually
+          document.getElementById('slider-d-val').textContent = Math.round(state.D);
+          document.getElementById('slider-e-val').textContent = Math.round(state.E);
+          document.getElementById('slider-f-val').textContent = Math.round(state.F);
+        } else {
+          state.r = Math.hypot(state.px - state.h, state.py - state.k);
+        }
+      } else if (activeDrag === 'radius') {
+        state.px = mathPos.x;
+        state.py = mathPos.y;
+        state.r = Math.hypot(state.px - state.h, state.py - state.k);
+
+        if (state.activeTab === 'nature') {
+          syncSlidersFromGeometry();
+          document.getElementById('slider-f-val').textContent = Math.round(state.F);
+        }
+      }
+
+      // Sync state and rendering
+      updateCircleGeometry();
+      updateMath();
+    }
+
+    function handlePointerUp(e) {
+      if (activeDrag) {
+        coordinateSystem.releasePointerCapture(e.pointerId);
+        activeDrag = null;
+      }
+    }
+
+    // --- Quiz Logic Functions ---
+
+    function getRandomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function formatQuizStandard(h, k, r) {
+      const hStr = h > 0 ? `- ${h}` : (h < 0 ? `+ ${Math.abs(h)}` : "");
+      const kStr = k > 0 ? `- ${k}` : (k < 0 ? `+ ${Math.abs(k)}` : "");
+      const hTerm = h === 0 ? `x^2` : `(x ${hStr})^2`;
+      const kTerm = k === 0 ? `y^2` : `(y ${kStr})^2`;
+      return `${hTerm} + ${kTerm} = ${r * r}`;
+    }
+
+    function formatQuizGeneral(h, k, r) {
+      const D = -2 * h;
+      const E = -2 * k;
+      const F = h * h + k * k - r * r;
+      let dStr = D === 0 ? "" : (D > 0 ? `+ ${D}x` : `- ${Math.abs(D)}x`);
+      let eStr = E === 0 ? "" : (E > 0 ? `+ ${E}y` : `- ${Math.abs(E)}y`);
+      let fStr = F === 0 ? "" : (F > 0 ? `+ ${F}` : `- ${Math.abs(F)}`);
+      return `x^2 + y^2 ${dStr} ${eStr} ${fStr} = 0`;
+    }
+
+    function startQuiz(mode) {
+      const nameInput = document.getElementById('quiz-name-input').value.trim();
+      if (!nameInput) {
+        document.getElementById('quiz-name-error').classList.remove('hidden');
+        return;
+      }
+      document.getElementById('quiz-name-error').classList.add('hidden');
+
+      quizState.isActive = true;
+      quizState.mode = mode;
+      quizState.playerName = nameInput;
+      quizState.score = 0;
+      quizState.attempted = 0;
+      quizState.isAnswered = false;
+
+      document.getElementById('quiz-player-name').textContent = quizState.playerName;
+      document.getElementById('quiz-score').textContent = `${quizState.score} / ${quizState.attempted}`;
+
+      document.getElementById('quiz-setup-screen').classList.add('hidden');
+      document.getElementById('quiz-header').classList.remove('hidden');
+      document.getElementById('quiz-active-screen').classList.remove('hidden');
+
+      // Dim other tabs to indicate lockout
+      switchTab('quiz'); 
+
+      nextQuizQuestion();
+    }
+
+    function nextQuizQuestion() {
+      if (quizTimeout) {
+        clearTimeout(quizTimeout);
+        quizTimeout = null;
+      }
+      quizState.isAnswered = false;
+      
+      // Hide feedback, toggle buttons, reset target circle visibility
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.classList.add('hidden');
+      document.getElementById('quiz-explanation').classList.add('hidden');
+      document.getElementById('btn-next-quiz').classList.add('hidden');
+      document.getElementById('btn-submit-quiz').classList.remove('hidden');
+      document.getElementById('target-circle-group').classList.add('hidden');
+
+      // Generate target values ensuring they fit well on the grid
+      quizState.targetH = getRandomInt(-5, 5);
+      quizState.targetK = getRandomInt(-5, 5);
+      // Limit radius so it stays somewhat within the 12x12 view bounds
+      const maxR = Math.min(6, 12 - Math.abs(quizState.targetH), 12 - Math.abs(quizState.targetK));
+      quizState.targetR = getRandomInt(1, Math.max(2, maxR));
+
+      let latexStr = "";
+      if (quizState.mode === 1) {
+        latexStr = formatQuizStandard(quizState.targetH, quizState.targetK, quizState.targetR);
+      } else {
+        latexStr = formatQuizGeneral(quizState.targetH, quizState.targetK, quizState.targetR);
+      }
+      renderLaTeX('katex-quiz-question', latexStr);
+
+      // Scramble graph so user has to drag it
+      state.h = 0;
+      state.k = 0;
+      state.r = 2;
+      state.px = 2;
+      state.py = 0;
+      updateCircleGeometry();
+      updateMath();
+    }
+
+    function submitQuizAnswer() {
+      if (quizState.isAnswered) return;
+      
+      quizState.attempted++;
+      quizState.isAnswered = true;
+      
+      const feedback = document.getElementById('quiz-feedback');
+      feedback.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'border-emerald-200', 'bg-rose-50', 'text-rose-700', 'border-rose-200');
+      
+      // Check if user graphed the equation correctly
+      if (state.h === quizState.targetH && state.k === quizState.targetK && state.r === quizState.targetR) {
+        quizState.score++;
+        document.getElementById('quiz-score').textContent = `${quizState.score} / ${quizState.attempted}`;
+        
+        feedback.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-200');
+        feedback.textContent = "✅ Correct! Well done. Loading next question...";
+        
+        document.getElementById('btn-submit-quiz').classList.add('hidden');
+        document.getElementById('btn-next-quiz').classList.add('hidden');
+        
+        // Auto-advance after 3 seconds
+        quizTimeout = setTimeout(nextQuizQuestion, 3000);
+      } else {
+        document.getElementById('quiz-score').textContent = `${quizState.score} / ${quizState.attempted}`;
+        feedback.classList.add('bg-rose-50', 'text-rose-700', 'border-rose-200');
+        
+        // Render and show correct circle
+        const targetCenterScreen = mathToSvg(quizState.targetH, quizState.targetK);
+        const targetRadiusScreen = quizState.targetR * scaleFactor;
+        
+        document.getElementById('target-circle-shape').setAttribute('cx', targetCenterScreen.x);
+        document.getElementById('target-circle-shape').setAttribute('cy', targetCenterScreen.y);
+        document.getElementById('target-circle-shape').setAttribute('r', targetRadiusScreen);
+        
+        document.getElementById('target-center-shape').setAttribute('cx', targetCenterScreen.x);
+        document.getElementById('target-center-shape').setAttribute('cy', targetCenterScreen.y);
+        
+        document.getElementById('target-circle-group').classList.remove('hidden');
+
+        // Give specific hints
+        if (state.h !== quizState.targetH || state.k !== quizState.targetK) {
+          feedback.textContent = "❌ Incorrect center. The correct circle is shown in green.";
+        } else if (state.r !== quizState.targetR) {
+          feedback.textContent = "❌ Center is correct, but check your radius! The correct circle is shown in green.";
+        } else {
+          feedback.textContent = "❌ Incorrect. The correct circle is shown in green.";
+        }
+        
+        // Render detailed calculation explanation
+        const targetH = quizState.targetH;
+        const targetK = quizState.targetK;
+        const targetR = quizState.targetR;
+        let explanationLatex = "";
+        
+        if (quizState.mode === 1) {
+          const hStr = targetH > 0 ? `- ${targetH}` : (targetH < 0 ? `+ ${Math.abs(targetH)}` : "");
+          const kStr = targetK > 0 ? `- ${targetK}` : (targetK < 0 ? `+ ${Math.abs(targetK)}` : "");
+          const hTerm = targetH === 0 ? `x^2` : `(x ${hStr})^2`;
+          const kTerm = targetK === 0 ? `y^2` : `(y ${kStr})^2`;
+          explanationLatex = `\\begin{aligned} \\text{Equation: } & ${hTerm} + ${kTerm} = ${targetR * targetR} \\\\ \\text{Compare with: } & (x-h)^2 + (y-k)^2 = r^2 \\\\ \\text{Center } (h,k): & (${targetH}, ${targetK}) \\\\ \\text{Radius } r: & \\sqrt{${targetR * targetR}} = ${targetR} \\end{aligned}`;
+        } else {
+          const D = -2 * targetH;
+          const E = -2 * targetK;
+          const F = targetH * targetH + targetK * targetK - targetR * targetR;
+          explanationLatex = `\\begin{aligned} \\text{Center } (h,k): & \\left(\\frac{-D}{2}, \\frac{-E}{2}\\right) = \\left(\\frac{-(${D})}{2}, \\frac{-(${E})}{2}\\right) = (${targetH}, ${targetK}) \\\\ \\text{Radius } r: & \\sqrt{\\left(\\frac{-D}{2}\\right)^2 + \\left(\\frac{-E}{2}\\right)^2 - F} \\\\ & = \\sqrt{(${targetH})^2 + (${targetK})^2 - (${F})} = \\sqrt{${targetR * targetR}} = ${targetR} \\end{aligned}`;
+        }
+        
+        const explanationDiv = document.getElementById('quiz-explanation');
+        explanationDiv.classList.remove('hidden');
+        renderLaTeX('quiz-explanation', explanationLatex);
+        
+        document.getElementById('btn-submit-quiz').classList.add('hidden');
+        document.getElementById('btn-next-quiz').classList.remove('hidden');
+      }
+
+      // Save Data to Cloud
+      saveQuizProgress();
+    }
+
+    function exitQuiz() {
+      if (quizTimeout) {
+        clearTimeout(quizTimeout);
+        quizTimeout = null;
+      }
+      quizState.isActive = false;
+      
+      // Reset UI
+      document.getElementById('quiz-active-screen').classList.add('hidden');
+      document.getElementById('quiz-header').classList.add('hidden');
+      document.getElementById('target-circle-group').classList.add('hidden');
+      document.getElementById('quiz-explanation').classList.add('hidden');
+      document.getElementById('quiz-setup-screen').classList.remove('hidden');
+      
+      // Re-enable other tabs visually
+      ['standard', 'general', 'nature'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.remove('opacity-50', 'cursor-not-allowed');
+      });
+    }
+
+    // Set Up Event Listeners
+    coordinateSystem.addEventListener('pointerdown', handlePointerDown);
+    coordinateSystem.addEventListener('pointermove', handlePointerMove);
+    coordinateSystem.addEventListener('pointerup', handlePointerUp);
+
+    // Initial setup on Window Load
+    window.onload = function() {
+      createGrid();
+      updateCircleGeometry();
+      updateMath();
+      
+      // Safely render the static inline LaTeX equations in the document body after the DOM has loaded.
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false}
+          ],
+          throwOnError: false
+        });
+      }
+    };
+  </script>
+</body>
+</html>
